@@ -6,14 +6,13 @@ import { Button } from '@/components/ui/button';
 import { MessageSquare, X, Bot, User, Send } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { AnimatePresence, motion } from 'framer-motion';
-import { script, type Message as MessageType, type UserAction } from './conversation';
+import { script, type Message as MessageType, type UserAction } from './conversation.tsx';
 import { ChatMessage } from './message';
 import { Input } from '@/components/ui/input';
 
 export function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<MessageType[]>([]);
-  const [actions, setActions] = useState<UserAction[]>([]);
   const [currentStep, setCurrentStep] = useState('init');
   const [isTyping, setIsTyping] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -36,8 +35,6 @@ export function Chatbot() {
     const stepData = script[stepKey];
     if (!stepData) return;
 
-    setActions([]);
-
     if (userInput) {
       setMessages(prev => [...prev, { id: crypto.randomUUID(), sender: 'JOHN', text: userInput }]);
     } else if (stepData.user) {
@@ -54,7 +51,13 @@ export function Chatbot() {
       setTimeout(() => {
         if (index === stepData.agent.messages.length - 1) {
           setIsTyping(false);
-          setActions(stepData.agent.options || []);
+          // If there are options, we wait for user to click.
+          // If no options, we see if there's a next step to auto-trigger.
+          const nextAutoStep = stepData.agent.options?.find(o => o.text === 'auto')?.next;
+          if (nextAutoStep) {
+            setCurrentStep(nextAutoStep);
+            processStep(nextAutoStep);
+          }
         }
 
         const agentMessage: MessageType = {
@@ -70,28 +73,18 @@ export function Chatbot() {
 
   }, []);
 
-  const handleFirstMessage = () => {
-     if (messages.length > 0) return;
-     const firstStep = 's24_inquiry';
-     setCurrentStep(firstStep);
-     processStep(firstStep);
-  };
-
   useEffect(() => {
-    if (isOpen && messages.length === 0) {
-      // Show initial message from agent
-       const stepData = script['init'];
-       if(stepData) {
-        setMessages([{
-          id: crypto.randomUUID(),
-          sender: 'AGENT',
-          text: stepData.agent.messages[0] as string
-        }]);
-       }
-    } else if (!isOpen) {
-      // Reset state when closing
+    if (isOpen) {
+      const stepData = script['init'];
+      if(stepData) {
+       setMessages([{
+         id: crypto.randomUUID(),
+         sender: 'AGENT',
+         text: stepData.agent.messages[0] as string
+       }]);
+      }
+    } else {
       setMessages([]);
-      setActions([]);
       setCurrentStep('init');
       setIsTyping(false);
       setInputValue("");
@@ -99,43 +92,36 @@ export function Chatbot() {
   }, [isOpen]);
 
   const handleActionClick = (nextStep: string) => {
-    setActions([]);
     setCurrentStep(nextStep);
     processStep(nextStep);
   };
-
+  
   const handleFormSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim() && actions.length === 0) return;
-    
-    // For the very first user message, we trigger the main script flow
-    if(messages.length === 1 && inputValue.toLowerCase().includes('samsung')) {
-      handleFirstMessage();
-      setInputValue("");
-      return;
-    }
-
-    // In this scripted version, the form input is not used, but we keep the logic
-    // in case we want to add more dynamic interactions later.
-    // For now, it doesn't do anything if there are action buttons.
-    if(actions.length > 0) return;
+    if (!inputValue.trim()) return;
 
     const userMessage = inputValue;
     setInputValue("");
     
-    // Add user message to the chat
-    setMessages(prev => [...prev, { id: crypto.randomUUID(), sender: 'JOHN', text: userMessage }]);
-    
-    // Simple logic to reply for now. We can make this smarter later.
-    setIsTyping(true);
-    setTimeout(() => {
-      setIsTyping(false);
-      setMessages(prev => [...prev, {
-        id: crypto.randomUUID(),
-        sender: 'AGENT',
-        text: "Thanks for your message. I'm still in training, but I'll be able to have a full conversation soon!"
-      }]);
-    }, 1000);
+    const currentScriptStep = script[currentStep];
+    const nextStep = currentScriptStep?.agent.options?.[0]?.next;
+
+    if (nextStep) {
+      setCurrentStep(nextStep);
+      processStep(nextStep, userMessage);
+    } else {
+       // Fallback for when the script ends or has no options
+      setMessages(prev => [...prev, { id: crypto.randomUUID(), sender: 'JOHN', text: userMessage }]);
+      setIsTyping(true);
+      setTimeout(() => {
+        setIsTyping(false);
+        setMessages(prev => [...prev, {
+          id: crypto.randomUUID(),
+          sender: 'AGENT',
+          text: "I'm sorry, our current script has ended. Please restart the conversation."
+        }]);
+      }, 1000);
+    }
   };
   
   return (
@@ -184,25 +170,11 @@ export function Chatbot() {
               </CardContent>
 
               <CardFooter className="p-4 border-t bg-background flex flex-col items-start gap-2">
-                 {actions.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      {actions.map((action, index) => (
-                        <Button
-                          key={index}
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleActionClick(action.next)}
-                        >
-                          {action.text}
-                        </Button>
-                      ))}
-                    </div>
-                  )}
                 <div className="flex items-center w-full gap-2 bg-card p-2 rounded-lg shadow-sm border">
                   <form onSubmit={handleFormSubmit} className="flex w-full items-center space-x-2">
                     <Input
                       id="message"
-                      placeholder={messages.length <=1 ? "e.g. I want to buy a Samsung S24..." : "Type your message..."}
+                      placeholder="Type your message..."
                       className="flex-1 bg-transparent border-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       autoComplete="off"
                       value={inputValue}

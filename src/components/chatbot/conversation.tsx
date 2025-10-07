@@ -29,6 +29,7 @@ export const script: Record<string, Step> = {
   init: {
     agent: {
       messages: ["Please let me know if you need help with anything else!"],
+      options: [{ text: "I want to buy the new Samsung Galaxy S24...", next: 's24_inquiry' }],
       delay: 500,
     },
   },
@@ -144,7 +145,7 @@ export const script: Record<string, Step> = {
         { component: () => <span className="text-4xl animate-in fade-in-0 zoom-in-50 duration-500">🔒</span> },
         "Your Autonomous Purchase Mandate is now active! I'll be monitoring 24/7 and will notify you the moment I make the purchase on your behalf. You can relax and I'll handle the rest."
       ],
-      options: [{ text: "Awesome, thanks!", next: 'purchase_notification' }],
+      options: [{ text: "auto", next: 'purchase_notification' }],
     },
   },
   purchase_notification: {
@@ -166,6 +167,9 @@ export const script: Record<string, Step> = {
     }
   },
   cross_sell: {
+    user: {
+      message: "Protect my new phone"
+    },
     agent: {
       messages: [
         "Hi JOHN, now that your new Samsung S24 is on its way, I recommend protecting it.",
