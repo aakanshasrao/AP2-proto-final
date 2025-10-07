@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, FormEvent } from 'react';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { MessageSquare, X, Bot, User, Send } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { AnimatePresence, motion } from 'framer-motion';
 import { script, type Message as MessageType, type UserAction } from './conversation.tsx';
 import { ChatMessage } from './message';
@@ -16,6 +16,7 @@ export function Chatbot() {
   const [actions, setActions] = useState<UserAction[]>([]);
   const [currentStep, setCurrentStep] = useState('init');
   const [isTyping, setIsTyping] = useState(false);
+  const [inputValue, setInputValue] = useState("");
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -31,16 +32,18 @@ export function Chatbot() {
     scrollToBottom();
   }, [messages, isTyping]);
 
-  const processStep = useCallback((stepKey: string) => {
+  const processStep = useCallback((stepKey: string, userInput?: string) => {
     const stepData = script[stepKey];
     if (!stepData) return;
-    
+
     setActions([]);
-    
-    if (stepData.user) {
+
+    if (userInput) {
+      setMessages(prev => [...prev, { id: crypto.randomUUID(), sender: 'JOHN', text: userInput }]);
+    } else if (stepData.user) {
       setMessages(prev => [...prev, { id: crypto.randomUUID(), sender: 'JOHN', text: stepData.user.message }]);
     }
-    
+
     let totalDelay = 0;
     setIsTyping(true);
 
@@ -76,6 +79,7 @@ export function Chatbot() {
       setActions([]);
       setCurrentStep('init');
       setIsTyping(false);
+      setInputValue("");
     }
   }, [isOpen, messages.length, processStep, currentStep]);
 
@@ -83,6 +87,28 @@ export function Chatbot() {
     setActions([]);
     setCurrentStep(nextStep);
     processStep(nextStep);
+  };
+
+  const handleFormSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!inputValue.trim()) return;
+
+    const userMessage = inputValue;
+    setInputValue("");
+    
+    // Add user message to the chat
+    setMessages(prev => [...prev, { id: crypto.randomUUID(), sender: 'JOHN', text: userMessage }]);
+    
+    // Simple logic to reply for now. We can make this smarter later.
+    setIsTyping(true);
+    setTimeout(() => {
+      setIsTyping(false);
+      setMessages(prev => [...prev, {
+        id: crypto.randomUUID(),
+        sender: 'AGENT',
+        text: "Thanks for your message. I'm still in training, but I'll be able to have a full conversation soon!"
+      }]);
+    }, 1000);
   };
   
   return (
@@ -131,12 +157,14 @@ export function Chatbot() {
               </CardContent>
               <CardFooter className="p-4 border-t bg-background">
                 <div className="flex items-center w-full gap-2 bg-card p-2 rounded-lg shadow-sm border">
-                  <form className="flex w-full items-center space-x-2">
+                  <form onSubmit={handleFormSubmit} className="flex w-full items-center space-x-2">
                     <Input
                       id="message"
                       placeholder="Type your message..."
                       className="flex-1 bg-transparent border-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       autoComplete="off"
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
                     />
                     <Button type="submit" size="icon" className="rounded-lg">
                       <Send className="h-4 w-4" />
