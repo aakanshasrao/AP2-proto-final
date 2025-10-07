@@ -129,44 +129,20 @@ export function Chatbot() {
                   </div>
                 )}
               </CardContent>
-              <CardFooter className="p-2 border-t">
-                <div className="flex items-center w-full gap-2">
-                  <AnimatePresence>
-                  {actions.length > 0 && (
-                    <motion.div 
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      className="flex flex-wrap gap-2 justify-end"
-                    >
-                      {actions.map((action, index) => (
-                        <Button 
-                          key={index} 
-                          variant="outline"
-                          size="sm" 
-                          onClick={() => handleActionClick(action.next)}
-                          className="rounded-full"
-                        >
-                          {action.text}
-                        </Button>
-                      ))}
-                    </motion.div>
-                  )}
-                  </AnimatePresence>
-                  {actions.length === 0 && (
+              <CardFooter className="p-4 border-t bg-background">
+                <div className="flex items-center w-full gap-2 bg-card p-2 rounded-lg shadow-sm border">
                   <form className="flex w-full items-center space-x-2">
                     <Input
                       id="message"
                       placeholder="Type your message..."
-                      className="flex-1"
+                      className="flex-1 bg-transparent border-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       autoComplete="off"
                     />
-                    <Button type="submit" size="icon">
+                    <Button type="submit" size="icon" className="rounded-lg">
                       <Send className="h-4 w-4" />
                       <span className="sr-only">Send</span>
                     </Button>
                   </form>
-                  )}
                 </div>
               </CardFooter>
             </Card>

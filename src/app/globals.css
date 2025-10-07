@@ -32,7 +32,7 @@ body {
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 15% 88%;
+    --border: 217 91% 60%;
     --input: 220 15% 94%;
     --ring: 217 91% 60%;
     
@@ -69,7 +69,7 @@ body {
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     
-    --border: 220 15% 25%;
+    --border: 217 91% 60%;
     --input: 220 15% 25%;
     --ring: 217 91% 60%;
   }
