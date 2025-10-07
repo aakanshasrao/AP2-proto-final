@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { MessageSquare, X, Bot, User, Send } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { AnimatePresence, motion } from 'framer-motion';
-import { script, type Message as MessageType, type UserAction } from './conversation.tsx';
+import { script, type Message as MessageType, type UserAction } from './conversation';
 import { ChatMessage } from './message';
 import { Input } from '@/components/ui/input';
 
@@ -70,9 +70,24 @@ export function Chatbot() {
 
   }, []);
 
+  const handleFirstMessage = () => {
+     if (messages.length > 0) return;
+     const firstStep = 's24_inquiry';
+     setCurrentStep(firstStep);
+     processStep(firstStep);
+  };
+
   useEffect(() => {
     if (isOpen && messages.length === 0) {
-      processStep(currentStep);
+      // Show initial message from agent
+       const stepData = script['init'];
+       if(stepData) {
+        setMessages([{
+          id: crypto.randomUUID(),
+          sender: 'AGENT',
+          text: stepData.agent.messages[0] as string
+        }]);
+       }
     } else if (!isOpen) {
       // Reset state when closing
       setMessages([]);
@@ -81,7 +96,7 @@ export function Chatbot() {
       setIsTyping(false);
       setInputValue("");
     }
-  }, [isOpen, messages.length, processStep, currentStep]);
+  }, [isOpen]);
 
   const handleActionClick = (nextStep: string) => {
     setActions([]);
@@ -91,7 +106,19 @@ export function Chatbot() {
 
   const handleFormSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim()) return;
+    if (!inputValue.trim() && actions.length === 0) return;
+    
+    // For the very first user message, we trigger the main script flow
+    if(messages.length === 1 && inputValue.toLowerCase().includes('samsung')) {
+      handleFirstMessage();
+      setInputValue("");
+      return;
+    }
+
+    // In this scripted version, the form input is not used, but we keep the logic
+    // in case we want to add more dynamic interactions later.
+    // For now, it doesn't do anything if there are action buttons.
+    if(actions.length > 0) return;
 
     const userMessage = inputValue;
     setInputValue("");
@@ -155,12 +182,27 @@ export function Chatbot() {
                   </div>
                 )}
               </CardContent>
-              <CardFooter className="p-4 border-t bg-background">
+
+              <CardFooter className="p-4 border-t bg-background flex flex-col items-start gap-2">
+                 {actions.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {actions.map((action, index) => (
+                        <Button
+                          key={index}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleActionClick(action.next)}
+                        >
+                          {action.text}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
                 <div className="flex items-center w-full gap-2 bg-card p-2 rounded-lg shadow-sm border">
                   <form onSubmit={handleFormSubmit} className="flex w-full items-center space-x-2">
                     <Input
                       id="message"
-                      placeholder="Type your message..."
+                      placeholder={messages.length <=1 ? "e.g. I want to buy a Samsung S24..." : "Type your message..."}
                       className="flex-1 bg-transparent border-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       autoComplete="off"
                       value={inputValue}
