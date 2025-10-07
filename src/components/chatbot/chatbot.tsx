@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { AnimatePresence, motion } from 'framer-motion';
 import { script, type Message as MessageType, type UserAction } from './conversation.tsx';
 import { ChatMessage } from './message';
+import { Input } from '@/components/ui/input';
 
 export function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -129,30 +130,44 @@ export function Chatbot() {
                 )}
               </CardContent>
               <CardFooter className="p-2 border-t">
-                  <div className="w-full flex flex-col gap-2">
-                    <AnimatePresence>
-                    {actions.length > 0 && (
-                      <motion.div 
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className="flex flex-wrap gap-2 justify-end"
-                      >
-                        {actions.map((action, index) => (
-                          <Button 
-                            key={index} 
-                            variant="outline"
-                            size="sm" 
-                            onClick={() => handleActionClick(action.next)}
-                            className="rounded-full"
-                          >
-                            {action.text}
-                          </Button>
-                        ))}
-                      </motion.div>
-                    )}
-                    </AnimatePresence>
-                  </div>
+                <div className="flex items-center w-full gap-2">
+                  <AnimatePresence>
+                  {actions.length > 0 && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      className="flex flex-wrap gap-2 justify-end"
+                    >
+                      {actions.map((action, index) => (
+                        <Button 
+                          key={index} 
+                          variant="outline"
+                          size="sm" 
+                          onClick={() => handleActionClick(action.next)}
+                          className="rounded-full"
+                        >
+                          {action.text}
+                        </Button>
+                      ))}
+                    </motion.div>
+                  )}
+                  </AnimatePresence>
+                  {actions.length === 0 && (
+                  <form className="flex w-full items-center space-x-2">
+                    <Input
+                      id="message"
+                      placeholder="Type your message..."
+                      className="flex-1"
+                      autoComplete="off"
+                    />
+                    <Button type="submit" size="icon">
+                      <Send className="h-4 w-4" />
+                      <span className="sr-only">Send</span>
+                    </Button>
+                  </form>
+                  )}
+                </div>
               </CardFooter>
             </Card>
           </motion.div>
