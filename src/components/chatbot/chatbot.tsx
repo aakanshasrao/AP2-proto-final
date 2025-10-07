@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { MessageSquare, X, Bot, User, Send } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { AnimatePresence, motion } from 'framer-motion';
-import { script, type Message as MessageType, type UserAction } from './conversation';
+import { script, type Message as MessageType, type UserAction } from './conversation.tsx';
 import { ChatMessage } from './message';
 
 export function Chatbot() {
