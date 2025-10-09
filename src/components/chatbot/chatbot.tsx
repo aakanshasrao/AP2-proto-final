@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { MessageSquare, X, Bot, User, Send } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { AnimatePresence, motion } from 'framer-motion';
-import { script, type Message as MessageType, type UserAction } from './conversation.tsx';
+import { script, type Message as MessageType, type UserAction } from './conversation';
 import { ChatMessage } from './message';
 import { Input } from '@/components/ui/input';
 
@@ -38,7 +38,7 @@ export function Chatbot() {
     if (userInput) {
       setMessages(prev => [...prev, { id: crypto.randomUUID(), sender: 'JOHN', text: userInput }]);
     } else if (stepData.user) {
-      setMessages(prev => [...prev, { id: crypto.randomUUID(), sender: 'JOHN', text: stepData.user.message }]);
+      setMessages(prev => [...prev, { id: crypto.randomUUID(), sender: 'JOHN', text: stepData.user!.message }]);
     }
 
     let totalDelay = 0;
@@ -141,7 +141,7 @@ export function Chatbot() {
                   <AvatarFallback className="bg-primary text-primary-foreground"><Bot /></AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col">
-                  <p className="text-sm font-semibold font-headline">Cymbal Agent</p>
+                  <p className="text-sm font-semibold font-headline">Cymbal Finserv Bot</p>
                   <p className="text-xs text-muted-foreground flex items-center gap-1.5">
                     <span className="relative flex h-2 w-2">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>

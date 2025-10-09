@@ -68,17 +68,17 @@ export const script: Record<string, Step> = {
         "Got it. Now for the most important part: what is the maximum effective price you're willing to pay? I will only execute the purchase if the final price—after all discounts and offers—is below this amount.",
       ],
        options: [
-        { text: "Set trigger price at ₹25,000.", next: 'trigger_price' },
+        { text: "Set trigger price at INR 25,000.", next: 'trigger_price' },
       ]
     },
   },
   trigger_price: {
     user: {
-      message: "Let's set the trigger price at ₹25,000.",
+      message: "Let's set the trigger price at INR 25,000.",
     },
     agent: {
       messages: [
-        "Perfect. I will only buy if the final cost is less than ₹25,000. Which of our partner stores should I monitor? I recommend Croma, Reliance Digital, and Flipkart (official sellers only) for the best deals.",
+        "Perfect. I will only buy if the final cost is less than INR 25,000. Which of our partner stores should I monitor? I recommend Croma, Reliance Digital, and Flipkart (official sellers only) for the best deals.",
       ],
       options: [
         { text: "Yes, those three are fine.", next: 'stores_confirm' },
@@ -122,7 +122,7 @@ export const script: Record<string, Step> = {
           component: MandateSummary,
           props: {
             product: "Samsung Galaxy S24, 256GB, Onyx Black",
-            price: "₹25,000",
+            price: "INR 25,000",
             merchants: "Croma, Reliance Digital, Amazon (Official Sellers)",
             payment: "Bajaj Insta EMI Card, 12-month No Cost EMI only",
             validUntil: "December 31, 2025",
@@ -156,8 +156,8 @@ export const script: Record<string, Step> = {
           props: {
             product: "Samsung Galaxy S24 (256GB, Onyx Black)",
             merchant: "Reliance Digital",
-            price: "₹24,799 (Diwali Flash Sale Price)",
-            emi: "₹2,067/month for 12 months (No Cost EMI)",
+            price: "INR24,799 (Diwali Flash Sale Price)",
+            emi: "INR2,067/month for 12 months (No Cost EMI)",
             delivery: "Expected this Thursday, October 30th"
           }
          }
@@ -173,7 +173,7 @@ export const script: Record<string, Step> = {
     agent: {
       messages: [
         "Hi JOHN, now that your new Samsung S24 is on its way, I recommend protecting it.",
-        "Bajaj's Mobile Protection Plan covers screen damage, liquid damage, and theft for just ₹399/month.",
+        "Bajaj's Mobile Protection Plan covers screen damage, liquid damage, and theft for just INR 399/month.",
         "Would you like to add this plan? It can be seamlessly added to your existing EMI. Just reply YES."
       ],
       options: [{ text: "Yes", next: 'cross_sell_confirm' }],

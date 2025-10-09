@@ -19,8 +19,8 @@ export const Logo = () => (
         <circle cx="12" cy="12" r="2" />
       </svg>
     </div>
-    <span className="text-xl font-bold font-headline text-primary">
-      Cymbal Finance
+    <span className="text-xl font-bold font-headline text-white">
+      Cymbal Finserv
     </span>
   </Link>
 );
